@@ -1,0 +1,46 @@
+there's total of 32 rules in which the 
+14 are of stack monitoring,
+          CCR read exception.
+          alert when health of the cluster changes.
+          Alert when the CPU usage is consistently High.
+          Disk usage rule for disk usage time
+          alerts when the cluster has multiple version of Elasticsearch mismatch  
+          alerts when the cluster has multiple version of Kibana mismatch  
+          Licence Expiration
+          Alert when the cluster has multiple versions of Logstash
+          memory usage (JVM)
+          missing monitoring Data
+          Alert when adding, removing or restarting a node 
+          alert if the average shard size is larger than the configured threshold
+          thread pool search rejections ,when the number of rejections exceeds the threshhold  
+          thread pool write rejections,when the number of write rejection exceeds the threshhold 
+5 of stack Alerts,
+          Degraded docs percentage exceeds threshhold
+          Elasticsearch Query,Alert when matches are found during the latest query run.
+          Index Threshold, Alert when an aggregated query meets the threshold
+          Alerts when transforms experience operational issues
+          Tracking Containment, alert when an entity is contained or no longer contained within boundry. ;
+                  This rule requires gold license.
+4 APM and User Experience,
+        APM anomaly, Alert when either the Latency,throughput, or failed transactions rate of a service is anomalous. 
+        Failed transaction rate threshold: alert when the rate of transaction errors in a service exceeds a defined threshold.
+        Error count threshold : alert when the number of error in a service exceeds  a defined threshold.
+        Latency Threshold: alert when latency of a specific transaction type in a service exceeds a defined threshold.
+2 of machine Learning,
+        Anomaly Detection:alert when anomaly detection jobs results match the conditions
+              This rule requires Platinum License
+        Anomaly Detection job health: Alert when anomaly detection jobs experience operational issues. Enables suitable alerts for critically important jobs.
+              This rule requires Platinum License
+2 of synthetic and uptime,
+        Alert when Monitor is down
+        Alert when synthetic monitor or TLS about to expire. 
+2 of infrastructure,
+        Alert when inventory exceeds the defined threshold.
+        Alert when Metric exceeds the defined threshold.
+1 observablity,
+        Alert when any Observability data type reaches or exceeds a given value.
+1 slo,
+        Alert when SLO burn rate is too high over a defined period of time.
+              This rule requires Platinum License
+1 logs.
+        Alert when the log aggregation exceeds the threshold.
