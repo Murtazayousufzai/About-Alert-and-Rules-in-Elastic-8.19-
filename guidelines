@@ -1,0 +1,255 @@
+# Kibana Default Alerting Rules – Detailed Guide
+
+This document explains the **default alerting rules available in Elasticsearch/Kibana**, how they are grouped, what each category is used for, and how to decide **which rules to enable** in a fresh ELK deployment.
+
+It is aligned with the Kibana UI view shown (Stack Monitoring, Alerts, APM, Logs, etc.) and the task objective of learning **Security, Observability, and Monitoring alerting**.
+
+---
+
+## 1. Overview: What Are Alerting Rules in Kibana?
+
+Alerting rules in Kibana continuously **evaluate data in Elasticsearch** and trigger actions (notifications) when defined conditions are met.
+
+Examples:
+
+* Too many failed logins
+* Elasticsearch cluster turns RED
+* Application response time spikes
+* Disk usage exceeds safe limits
+
+Rules consist of:
+
+* **Rule type** (what is monitored)
+* **Condition** (threshold or logic)
+* **Schedule** (how often it checks)
+* **Actions** (email, Slack, webhook, etc.)
+
+---
+
+## 2. Rule Categories Explained (Based on Kibana UI)
+
+The following categories appear in **Stack Management → Rules and Connectors**.
+
+### 2.1 Stack Monitoring (14 rules)
+
+**Purpose:**
+Ensure the **health, performance, and stability** of the Elasticsearch cluster.
+
+**What it monitors:**
+
+* Cluster health status
+* Node CPU and memory
+* Disk usage
+* Shard allocation
+* Snapshot failures
+* License expiration
+
+**Examples of default rules:**
+
+| Rule Name          | Description                              | Default Status |
+| ------------------ | ---------------------------------------- | -------------- |
+| Cluster health     | Alerts when cluster turns yellow/red     | Enabled        |
+| Node disk usage    | Alerts when disk usage crosses threshold | Enabled        |
+| JVM memory usage   | Detects high heap usage                  | Enabled        |
+| Snapshot failures  | Snapshot job failures                    | Disabled       |
+| License expiration | Alerts before license expiry             | Enabled        |
+
+**Why it matters:**
+Cluster-level issues can **bring down all applications** using Elasticsearch.
+
+---
+
+### 2.2 Stack Alerts (5 rules)
+
+**Purpose:**
+Monitor the **alerting framework itself**.
+
+**What it monitors:**
+
+* Failed rule executions
+* Action connector failures
+* Task manager delays
+
+**Examples:**
+
+| Rule Name               | Description                        | Default Status |
+| ----------------------- | ---------------------------------- | -------------- |
+| Rule execution failures | Detects rules that fail repeatedly | Enabled        |
+| Action failures         | Connector or notification failures | Enabled        |
+
+**Why it matters:**
+If alerting breaks, **you stop receiving alerts**, even if problems exist.
+
+---
+
+### 2.3 APM & User Experience (4 rules)
+
+**Purpose:**
+Monitor **application performance** and end-user experience.
+
+**What it monitors:**
+
+* Transaction latency
+* Error rates (5xx / 4xx)
+* Throughput changes
+* Availability of services
+
+**Examples:**
+
+| Rule Name            | Description                 | Default Status |
+| -------------------- | --------------------------- | -------------- |
+| Error rate threshold | High application error rate | Disabled       |
+| Transaction duration | Slow transactions           | Disabled       |
+
+**Why it matters:**
+Detects **performance regressions before users complain**.
+
+---
+
+### 2.4 Logs (1 rule)
+
+**Purpose:**
+Detect anomalies in **log volume and patterns**.
+
+**What it monitors:**
+
+* Sudden spikes or drops in log rate
+
+**Example:**
+
+| Rule Name     | Description                 | Default Status |
+| ------------- | --------------------------- | -------------- |
+| Log threshold | Alerts on log count changes | Disabled       |
+
+**Why it matters:**
+Log spikes often indicate **errors, attacks, or runaway processes**.
+
+---
+
+### 2.5 Infrastructure (2 rules)
+
+**Purpose:**
+Monitor **hosts, containers, and cloud infrastructure**.
+
+**What it monitors:**
+
+* CPU usage
+* Memory usage
+* Host availability
+
+**Examples:**
+
+| Rule Name         | Description            | Default Status |
+| ----------------- | ---------------------- | -------------- |
+| Host CPU usage    | High CPU usage on host | Disabled       |
+| Host memory usage | Memory pressure        | Disabled       |
+
+---
+
+### 2.6 Security (Detection Engine Rules)
+
+**Purpose:**
+Detect **security threats and suspicious behavior**.
+
+**What it monitors:**
+
+* Authentication failures
+* Privilege escalation
+* Malware or suspicious processes
+* New user or role creation
+* Network anomalies
+
+**Examples:**
+
+| Rule Name                    | Description           | Default Status |
+| ---------------------------- | --------------------- | -------------- |
+| Multiple login failures      | Brute-force detection | Disabled       |
+| New admin role created       | Privilege escalation  | Disabled       |
+| Suspicious process execution | Malware indicators    | Disabled       |
+
+**Why disabled by default:**
+Security rules depend heavily on **environment behavior** and may generate false positives if enabled blindly.
+
+---
+
+## 3. Recommended Rules to Enable (Fresh Deployment)
+
+### 3.1 High Priority – Enable Immediately
+
+| Rule Name               | Category     | Priority | Reason               |
+| ----------------------- | ------------ | -------- | -------------------- |
+| Cluster health          | Monitoring   | High     | Prevents outages     |
+| Node disk usage         | Monitoring   | High     | Avoids data loss     |
+| JVM memory usage        | Monitoring   | High     | Prevents crashes     |
+| License expiration      | Monitoring   | High     | Avoids feature lock  |
+| Rule execution failures | Stack Alerts | High     | Alerting reliability |
+
+---
+
+### 3.2 Medium Priority – Enable After Tuning
+
+| Rule Name            | Category       | Priority | Reason                 |
+| -------------------- | -------------- | -------- | ---------------------- |
+| Error rate threshold | Observability  | Medium   | App stability          |
+| Slow transactions    | Observability  | Medium   | Performance visibility |
+| Host CPU usage       | Infrastructure | Medium   | Capacity planning      |
+| Log threshold        | Logs           | Medium   | Detect anomalies       |
+
+---
+
+### 3.3 Low Priority – Environment Dependent
+
+| Rule Name                    | Category | Priority | Reason               |
+| ---------------------------- | -------- | -------- | -------------------- |
+| Suspicious process execution | Security | Low      | Needs tuning         |
+| Network anomaly detection    | Security | Low      | High false positives |
+
+---
+
+## 4. Hands-On Practice (Testing Alerts)
+
+### Step 1: Enable Rules
+
+* Go to **Stack Management → Rules and Connectors**
+* Enable selected rules
+* Configure action (log, email, webhook)
+
+### Step 2: Simulate Events
+
+| Scenario       | How to Simulate               |
+| -------------- | ----------------------------- |
+| Login failures | Wrong password multiple times |
+| High CPU       | `stress` or heavy process     |
+| Disk usage     | Fill disk (test VM only)      |
+| App errors     | Force 5xx responses           |
+
+### Step 3: Verify Alerts
+
+* Check **Alerts** page
+* Review **Observability / Security dashboards**
+
+---
+
+## 5. Learning Outcomes
+
+By completing this task, you will be able to:
+
+* Identify default Kibana alerting rules
+* Understand which rules are auto-enabled vs manual
+* Prioritize security, monitoring, and observability alerts
+* Safely test alerts without production impact
+* Document alerting decisions for audits and operations
+
+---
+
+## 6. Final Notes & Best Practices
+
+* Start with **Monitoring rules first**
+* Enable **Security rules gradually**
+* Always test in **non-production**
+* Tune thresholds to reduce alert fatigue
+* Document why each rule is enabled
+
+---
+
+**This document can be used as a lab guide, SOP, or training reference for ELK alerting.**
